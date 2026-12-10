@@ -25,7 +25,7 @@ def _resolve_pkg():
     """debug 构建带 .dev 包名后缀（与 Play 正式包共存）：FEELIME_PKG 显式
     指定 > 设备上装了 .dev 就测 .dev（套件的日常对象是 debug 迭代包）>
     回落正式包名（报错路径与旧行为一致）。正式包冒烟时显式
-    FEELIME_PKG=com.feelime.ime。"""
+    FEELIME_PKG=com.tools123.keyboard。"""
     import os as _os
     import subprocess as _sp
     explicit = _os.environ.get("FEELIME_PKG", "").strip()
@@ -34,11 +34,11 @@ def _resolve_pkg():
     try:
         out = _sp.run(["adb", "-s", SERIAL, "shell", "pm list packages"],
                       capture_output=True, timeout=15).stdout.decode()
-        if "package:com.feelime.ime.dev\n" in out:
-            return "com.feelime.ime.dev"
+        if "package:com.tools123.keyboard.dev\n" in out:
+            return "com.tools123.keyboard.dev"
     except Exception:
         pass
-    return "com.feelime.ime"
+    return "com.tools123.keyboard"
 
 
 PKG = _resolve_pkg()
@@ -1688,10 +1688,10 @@ def wait_password_binding(timeout_steps=10):
     last = ""
     for _ in range(timeout_steps):
         last = current_ime()
-        if "securitykeyboard" in last and "com.feelime.ime" not in last:
+        if "securitykeyboard" in last and "com.tools123.keyboard" not in last:
             return "claimed", last
         time.sleep(0.5)
-    if "com.feelime.ime" in last and input_shown():
+    if "com.tools123.keyboard" in last and input_shown():
         # The IME column can lag the actual EditorInfo handover: trust only
         # our own onStartInput receipt of a password inputType (0x81 class
         # text = 129 decimal), logged by the service.
@@ -1707,7 +1707,7 @@ def wait_password_binding(timeout_steps=10):
 def platform_claims_password_editors():
     """True when a vendor security IME force-claims password fields."""
     ime = current_ime()
-    return "com.feelime.ime" not in ime and "securitykeyboard" in ime, ime
+    return "com.tools123.keyboard" not in ime and "securitykeyboard" in ime, ime
 
 
 def ensure_keyboard_down():

@@ -166,15 +166,15 @@ def main():
     print(f"sha chain OK (thin {thin_sha[:12]})")
     print(must(adbcmd, "install", "-r", "/tmp/smoke.apk"))
 
-    ver = must(adbcmd, "shell", "dumpsys", "package", "com.feelime.ime")
+    ver = must(adbcmd, "shell", "dumpsys", "package", "com.tools123.keyboard")
     if f"versionName={args.ver}" not in ver:
         sys.exit(f"REJECT: versionName != {args.ver}")
 
     # ---- 2. 打字冒烟 ----
-    must(adbcmd, "shell", "am", "force-stop", "com.feelime.ime")
+    must(adbcmd, "shell", "am", "force-stop", "com.tools123.keyboard")
     time.sleep(1)
     must(adbcmd, "shell", "am", "start", "-n",
-         "com.feelime.ime/com.feelime.ime.SetupActivity")
+         "com.tools123.keyboard/com.feelime.ime.SetupActivity")
     time.sleep(2.5)
     pos = None
     for _ in range(6):
@@ -229,11 +229,11 @@ def main():
     must(adbcmd, "shell", "input", "keyevent", "4")
     time.sleep(0.5)
     print(must(adbcmd, "install", "-r", "/tmp/smoke.apk"))
-    must(adbcmd, "shell", "am", "force-stop", "com.feelime.ime")
+    must(adbcmd, "shell", "am", "force-stop", "com.tools123.keyboard")
     time.sleep(1)
     must(adbcmd, "shell", "logcat", "-c")
     must(adbcmd, "shell", "am", "start", "-n",
-         "com.feelime.ime/com.feelime.ime.SetupActivity")
+         "com.tools123.keyboard/com.feelime.ime.SetupActivity")
     time.sleep(6)
     log = must(adbcmd, "shell", "logcat", "-d", "-s",
                "FeelimeEngine", "onnxruntime", "sherpa")

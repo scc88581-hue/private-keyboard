@@ -255,10 +255,10 @@ if [[ "$NEEDS_DEVICE" == "1" ]]; then
     FEELIME_PKG_RESOLVED="${FEELIME_PKG:-}"
     if [ -z "$FEELIME_PKG_RESOLVED" ]; then
         if adb -s "$FEELIME_ADB_SERIAL" shell pm list packages 2>/dev/null \
-            | grep -q '^package:com\.feelime\.ime\.dev$'; then
-            FEELIME_PKG_RESOLVED=com.feelime.ime.dev
+            | grep -q '^package:com\.tools123\.keyboard\.dev$'; then
+            FEELIME_PKG_RESOLVED=com.tools123.keyboard.dev
         else
-            FEELIME_PKG_RESOLVED=com.feelime.ime
+            FEELIME_PKG_RESOLVED=com.tools123.keyboard
         fi
     fi
     PKG="$FEELIME_PKG_RESOLVED"

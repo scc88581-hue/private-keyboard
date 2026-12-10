@@ -62,7 +62,7 @@ if [[ ! -f "$APK" ]]; then
 fi
 
 aapt2="${FEELIME_AAPT2:-${ANDROID_HOME:-${FEELIME_ANDROID_HOME:-$HOME/android-sdk}}/build-tools/36.1.0/aapt2}"
-expected_pkg="com.feelime.ime${FEELIME_APP_ID_SUFFIX:-.dev}"
+expected_pkg="com.tools123.keyboard${FEELIME_APP_ID_SUFFIX:-.dev}"
 badging=$("$aapt2" dump badging "$APK")
 actual_pkg=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<<"$badging")
 [[ "$actual_pkg" == "$expected_pkg" ]] || {

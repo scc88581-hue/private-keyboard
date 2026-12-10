@@ -566,14 +566,14 @@ android {
     // output when it changes, so full↔thin transitions cannot retain stale
     // model bytes in an incremental build.
     defaultConfig {
-        applicationId = "com.feelime.ime"
+        applicationId = "com.tools123.keyboard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 87
+        versionCode = 88
         // versionName 在 debug 构建追加 commit 后缀（androidComponents
         // 段）：测试包连续重装时 OS/安装器不再识别成同一版本（用户
         // 2026-10-04 裁定）。release 恒纯净版本号。
-        versionName = "1.5.4"
+        versionName = "1.5.5"
 
         ndk {
             abiFilters += "arm64-v8a"
@@ -631,7 +631,7 @@ android {
 
     buildTypes {
         debug {
-            // 与正式包共存（Play/直装 release 是 com.feelime.ime）：debug
+            // 与正式包共存（Play/直装 release 是 com.tools123.keyboard）：debug
             // 加 .dev 后缀；名称统一显示为“离线键盘”（下面的 devNameRes
             // 覆盖 app_name / ime_name），装机互不覆盖——Play 灰度装正式包后
             // 真机仍能装 debug 迭代，两套数据目录独立。verify 套件的 PKG 解析

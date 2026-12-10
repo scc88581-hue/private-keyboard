@@ -5,9 +5,9 @@
 本说明适用于 [scc88581-hue/private-keyboard](https://github.com/scc88581-hue/private-keyboard)
 提供的无网络权限发行版，不代表上游 Feelime 的其他版本。
 
-运营与维护者：GitHub 用户 scc88581-hue。应用名称：离线键盘（Offline Keyboard），包名：com.feelime.ime。
+运营与维护者：GitHub 用户 scc88581-hue。应用名称：离线键盘（Offline Keyboard），包名：com.tools123.keyboard。
 
-本政策自 2026-12-10 起生效，适用于 1.5.4 及后续保持上述离线行为的发行版。
+本政策自 2026-12-10 起生效，适用于 1.5.5 及后续保持上述离线行为的发行版。
 
 ## 数据处理
 
@@ -75,7 +75,7 @@ storage. Uninstalling or clearing app data removes them. Exported files remain
 where you saved them; an external file provider or sharing app may upload files
 you explicitly select. Contact the repository's Issues page for privacy questions.
 
-The operator is GitHub user scc88581-hue. This policy is effective December 10, 2026, for Offline Keyboard (com.feelime.ime), version 1.5.4 and later builds with the same offline behavior. Microphone access is used for voice input; vibration provides feedback, and a foreground service supports local dictionary compilation. You may revoke microphone permission and continue typing.
+The operator is GitHub user scc88581-hue. This policy is effective December 10, 2026, for Offline Keyboard (com.tools123.keyboard), version 1.5.5 and later builds with the same offline behavior. Microphone access is used for voice input; vibration provides feedback, and a foreground service supports local dictionary compilation. You may revoke microphone permission and continue typing.
 
 If you enable diagnostics, local logs may contain input or recognition-related information. Logs are not uploaded automatically. Inspect any file before choosing to export or share it.
 

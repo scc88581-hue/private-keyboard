@@ -23,10 +23,10 @@ ADB=(adb)
 # 设备装了 .dev 用 .dev > 正式包名。
 PKG=${FEELIME_PKG:-}
 if [ -z "$PKG" ]; then
-    if "${ADB[@]}" shell pm list packages 2>/dev/null | grep -q '^package:com\.feelime\.ime\.dev$'; then
-        PKG=com.feelime.ime.dev
+    if "${ADB[@]}" shell pm list packages 2>/dev/null | grep -q '^package:com\.tools123\.keyboard\.dev$'; then
+        PKG=com.tools123.keyboard.dev
     else
-        PKG=com.feelime.ime
+        PKG=com.tools123.keyboard
     fi
 fi
 

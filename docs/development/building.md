@@ -127,3 +127,7 @@ keytool -list -v -keystore ~/.config/feelime/debug.keystore \
 
 然后按 [testing/verification.md](../testing/verification.md) 跑本地三层
 （css lint / mock 桥 / JVM 单测）确认新环境完整可用。
+
+## 离线发行版应用身份
+
+Google Play applicationId 为 `com.tools123.keyboard`，debug 默认追加 `.dev`。源码 namespace 保留 `com.feelime.ime`；内容提供方授权由 applicationId 派生为 `.files` 和 `.androidx-startup`。ADB 组件使用完整类名，例如 `com.tools123.keyboard/com.feelime.ime.FeelimeService`。旧包与本包是不同 Android 应用，不能覆盖升级旧包。

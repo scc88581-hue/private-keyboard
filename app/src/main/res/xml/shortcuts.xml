@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/shortcut_ime_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.feelime.ime"
+            android:targetPackage="com.tools123.keyboard"
             android:targetClass="com.feelime.ime.ImePickerActivity" />
     </shortcut>
 </shortcuts>
