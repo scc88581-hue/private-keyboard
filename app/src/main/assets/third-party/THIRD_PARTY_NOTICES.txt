@@ -1,0 +1,70 @@
+Feelime 第三方组件说明（随 APK 分发）
+
+本输入法在离线状态下使用以下第三方组件。完整的许可证文本、上游
+NOTICE、精确版本与产物哈希绑定记录在源码仓库 third_party/ 目录
+（licenses/、manifest.json、source-closure.json）。
+
+- 语音识别：sherpa-onnx（Apache-2.0）及 k2-fsa 发布的离线模型，
+  模型许可以其发布页为准。
+- 中文引擎：librime（BSD-3-Clause）及其内嵌依赖
+  （Boost/glog/yaml-cpp/LevelDB/marisa-trie/OpenCC/RapidJSON 等，
+  许可证文本见仓库 third_party/licenses/rime/）。
+- Rime prelude/essay/luna-pinyin 数据（schema 等）：LGPL-3.0-only。发布时
+  随包提供对应源码归档（见仓库 source-closure.json 中的绑定）。
+- 中文基底词库：rime-frost 白霜拼音（gaboolic/rime-frost，GPL-3.0，
+  https://github.com/gaboolic/rime-frost）。本应用采用其 cn_dicts 的
+  裁剪组合（8105/41448/base/ext/others/corrections），经仓库内 umbrella
+  词典用 pinned rime_deployer 编译为 table.bin 分发。感谢白霜拼音的
+  语料词频重统与长期维护。基于 GPL-3.0 词库分发，本应用整体以
+  GPL-3.0 提供（对应源码即本仓库）。
+- 日文引擎：Mozc（BSD-3-Clause）；其静态链接的 Abseil
+  （Apache-2.0）、Protobuf（BSD-3-Clause）、zlib（Zlib）以及词典
+  文件的 NAIST/IPAdic/ICOT/Okinawa 逐文件声明均予保留。
+- 拼写检查：Hunspell（按上游 GPL-2.0-or-later 选项采用 GPL-3.0）；法语词典 MPL-2.0；俄语词典
+  保留其上游 BSD 类声明。
+- 双拼方案为本仓独立实现的自然码键位（公开方案）：未从第三方输入法 APK 提取二进制资产；CyIME 与 ochwpro 的
+  开源代码移植另有署名，见下文。
+
+对应源码获取方式：源码仓库 third_party/manifest.json 中
+formalBuildEvidence 与 sourceInputArchive 记录了构建输入归档的
+SHA-256，可据此复现全部第三方源码与产物。
+
+语音热词分词词表：k2-fsa / csukuangfj 发布的 streaming bilingual Zipformer
+模型配套 bpe.vocab，Apache-2.0，未修改。源版本与 SHA-256 记录见
+third_party/asr-hotwords.json；与标点恢复模型使用的词表不同。
+
+精简版安装包中的流式中英 Zipformer encoder 从 k2-fsa/sherpa-onnx
+官方 mobile archive 按精确 tar 路径提取，归档和 encoder 的大小、SHA-256
+与来源见 third_party/model-archive.json。归档解析使用 Apache Commons
+Compress 1.28.0（Apache-2.0），其运行时依赖 commons-codec 1.19.0、
+commons-io 2.20.0、commons-lang3 3.18.0（均为 Apache-2.0）。对应许可证、
+NOTICE、上游来源和产物 SHA-256 随源码保存于 third_party/model-archive.json
+与 third_party/licenses/。
+
+可选下载的「X-ASR 引擎」语音模型（设置页「语音识别引擎」的 X-ASR 引擎
+所用；中英流式与整句两套 X-ASR 识别模型，均为 int8 导出，Apache-2.0）来自
+Gilgamesh-J/X-ASR（sherpa-onnx-x-asr-960ms-streaming-zipformer-transducer-zh-en
+与 sherpa-onnx-x-asr-zipformer-transducer-zh-en），均经 k2-fsa/sherpa-onnx
+模型发布页打包，未修改；不随安装包分发，由用户在设置页按需下载，文件指纹
+记录在 models/manifest.json。
+当前下载使用原生标点版本（-punct-int8），模型字节未修改，来源与哈希见
+third_party/xasr-models.json。随包的 asr-hotwords/xasr-punct-bpe.vocab
+由原 bpe.model 导出全部 piece 与 score；旧的 xasr-bpe.vocab 仅随调试包分发，供基线对比。
+「X-ASR 引擎」的文字清理流程移植自
+Cyletix/CyIME（GPL-3.0，https://github.com/Cyletix/CyIME），与本应用
+同许可证；许可证全文见仓库 LICENSE。
+Model download networking: OkHttp 4.12.0 and Okio JVM 3.6.0, Square, Inc.
+Licensed under Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Unmodified upstream: https://github.com/square/okhttp/tree/parent-4.12.0
+and https://github.com/square/okio/tree/parent-3.6.0.
+
+本离线发行版修改于 2026-12-10：
+项目以 GPL-3.0 发布，不提供担保。源码、构建脚本与修改记录：
+https://github.com/scc88581-hue/private-keyboard
+完整许可证随安装包保存在 assets/third-party/license-bundle/，无需联网即可提取。
+ONNX Runtime Android 1.27.0：MIT，Microsoft Corporation。
+Kotlin、协程、AndroidX、Guava listenablefuture：Apache-2.0；详见随包 runtime-dependencies.json。
+decimal.js-light 2.5.1：MIT，Michael Mclaughlin。
+ochwpro 保留的适配源代码：MIT，Copyright (c) 2026 ochwpro。
+本发行版不分发 ochwpro 权重和字表，也不提供手写入口；训练数据权利尚待核实。
+语音资源不随包分发，由用户通过外部浏览器下载后本地导入。

@@ -1,0 +1,517 @@
+diff --git a/src/rime/algo/syllabifier.cc b/src/rime/algo/syllabifier.cc
+index 11d0efc..f40dcb6 100644
+--- a/src/rime/algo/syllabifier.cc
++++ b/src/rime/algo/syllabifier.cc
+@@ -28,9 +28,45 @@ using VertexQueue =
+ const double kCompletionPenalty = -2.995732273553991;      // log(0.05)
+ const double kCorrectionCredibility = -4.605170185988091;  // log(0.01)
+ 
+-int Syllabifier::BuildSyllableGraph(const string& input,
+-                                    Prism& prism,
+-                                    SyllableGraph* graph) {
++namespace {
++// feelime #72: whether an edge [s, e) is allowed under the segmentation
++// stability constraint. verts = previous frame's syllable boundaries
++// {0 = v0 < v1 < ... < vk = T}, L = previous input length; both in the
++// coordinate system of the current input (a pure tail append of it).
++// Rules:
++//   R1  s >= L              : fresh keys, unconstrained
++//   R2  (s, e) in P         : keep a previously visible syllable span
++//   R3  e <= T (not in P)   : forbid alternate cuts inside/below the
++//                             previously visible syllables
++//   R4  s == last start of P, or s >= T : allow the trailing syllable to
++//                             keep growing (or a dangling tail to form)
++//   R5  otherwise           : forbid (boundary-crossing or split edges)
++bool EdgeAllowedByStableVertices(const vector<size_t>& verts,
++                                 size_t old_length,
++                                 size_t s,
++                                 size_t e) {
++  if (verts.size() < 2)
++    return true;  // no usable snapshot: unconstrained
++  const size_t T = verts.back();
++  if (s >= old_length)
++    return true;  // R1
++  for (size_t i = 0; i + 1 < verts.size(); ++i) {
++    if (verts[i] == s && verts[i + 1] == e)
++      return true;  // R2
++  }
++  if (e <= T)
++    return false;  // R3
++  const size_t last_start = verts[verts.size() - 2];
++  return s == last_start || s >= T;  // R4 / R5
++}
++}  // namespace
++
++int Syllabifier::BuildSyllableGraph(
++    const string& input,
++    Prism& prism,
++    SyllableGraph* graph,
++    const vector<size_t>* stable_vertices,
++    size_t stable_old_length) {
+   if (input.empty())
+     return 0;
+ 
+@@ -100,6 +136,12 @@ int Syllabifier::BuildSyllableGraph(const string& input,
+                delimiters_.find(input[end_pos]) != string::npos)
+           ++end_pos;
+         DLOG(INFO) << "end_pos: " << end_pos;
++        if (stable_vertices &&
++            !EdgeAllowedByStableVertices(*stable_vertices, stable_old_length,
++                                         current_pos, end_pos)) {
++          DLOG(INFO) << "edge rejected by stable segmentation constraint.";
++          continue;
++        }
+         bool matches_input = (current_pos == 0 && end_pos == input.length());
+         SpellingMap& spellings(end_vertices[end_pos]);
+         SpellingType end_vertex_type = kInvalidSpelling;
+@@ -213,6 +255,15 @@ int Syllabifier::BuildSyllableGraph(const string& input,
+       size_t current_pos = farthest;
+       size_t end_pos = input.length();
+       size_t code_length = end_pos - current_pos;
++      // feelime #72: completion edges are subject to the same segmentation
++      // stability constraint — a completion crossing the previously visible
++      // boundaries must not enter the graph.
++      if (stable_vertices && !EdgeAllowedByStableVertices(
++                                 *stable_vertices, stable_old_length,
++                                 current_pos, end_pos)) {
++        DLOG(INFO) << "completion rejected by stable segmentation constraint.";
++        return farthest;
++      }
+       auto& end_vertices(graph->edges[current_pos]);
+       auto& spellings(end_vertices[end_pos]);
+       for (const auto& m : keys) {
+diff --git a/src/rime/algo/syllabifier.h b/src/rime/algo/syllabifier.h
+index 1167e29..299eec6 100644
+--- a/src/rime/algo/syllabifier.h
++++ b/src/rime/algo/syllabifier.h
+@@ -54,9 +54,15 @@ class Syllabifier {
+         enable_completion_(enable_completion),
+         strict_spelling_(strict_spelling) {}
+ 
+-  RIME_DLL int BuildSyllableGraph(const string& input,
+-                                  Prism& prism,
+-                                  SyllableGraph* graph);
++  RIME_DLL int BuildSyllableGraph(
++      const string& input,
++      Prism& prism,
++      SyllableGraph* graph,
++      // feelime #72: optional segmentation stability constraint — the
++      // previous frame's syllable boundaries (ascending, front == 0, in
++      // `input` coordinates) and its input length. NULL = unconstrained.
++      const vector<size_t>* stable_vertices = nullptr,
++      size_t stable_old_length = 0);
+   RIME_DLL void EnableCorrection(Corrector* corrector);
+ 
+  protected:
+diff --git a/src/rime/engine.cc b/src/rime/engine.cc
+index 4a54f64..53f3d0d 100644
+--- a/src/rime/engine.cc
++++ b/src/rime/engine.cc
+@@ -22,6 +22,8 @@
+ #include <rime/ticket.h>
+ #include <rime/translation.h>
+ #include <rime/translator.h>
++// feelime #72: Phrase::spans() for the segmentation stability hint.
++#include <rime/gear/translator_commons.h>
+ 
+ namespace rime {
+ 
+@@ -157,6 +159,67 @@ void ConcreteEngine::Compose(Context* ctx) {
+   Composition& comp = ctx->composition();
+   const string active_input = ctx->input().substr(0, ctx->caret_pos());
+   DLOG(INFO) << "active input: " << active_input;
++  // feelime #72: snapshot the highlighted candidate's syllable boundaries so
++  // that script_translator can keep the previous segmentation on pure tail
++  // appends and one-key tail deletions. The test compares FULL inputs (and
++  // requires the previous caret to be at the end), so caret round-trips
++  // don't count. The hint is recomputed on every Compose() and consumed
++  // within that pass; other edits (multi-key deletions, caret moves,
++  // selections, clears) break the relation or leave no guessed segment.
++  SegmentationHint hint;
++  const string& full_input = ctx->input();
++  bool tail_append = stable_hint_enabled_ && prev_caret_pos_ ==
++                                                   prev_compose_input_.length() &&
++                     full_input.length() > prev_compose_input_.length() &&
++                     full_input.compare(0, prev_compose_input_.length(),
++                                         prev_compose_input_) == 0;
++  // feelime #72 follow-up: deleting the last key is the reverse of a tail
++  // append; keep the surviving prefix's visible segmentation so bu|gj minus
++  // j stays bu|g (不过) instead of flipping to b|ug (欧尚). One key only --
++  // longer edits may be aimed at re-segmenting the whole string.
++  bool tail_delete = stable_hint_enabled_ && prev_caret_pos_ ==
++                                                    prev_compose_input_.length() &&
++                     prev_compose_input_.length() == full_input.length() + 1 &&
++                     prev_compose_input_.compare(0, full_input.length(),
++                                                 full_input) == 0;
++  if ((tail_append || tail_delete) && !comp.empty() &&
++      comp.back().status == Segment::kGuess) {
++    // #72 round-4 (2026-10-27): the highlighted candidate is only the FIRST
++    // source for the hint, not the only one. Candidates without syllable
++    // spans (ASCII user_table entries rank first on exact full-input match,
++    // e.g. learned "buy"/"buys") used to void the hint and drop the anchor
++    // (buysvkfhds -> "b uy sv ..."). Try the highlight first -- user
++    // navigation keeps its choice -- then scan the old menu from #0 for the
++    // first candidate with structurally valid spans. Read-only: no
++    // Highlight(), no paging, no selection.
++    const Segment& seg = comp.back();
++    auto try_hint = [&](const an<Candidate>& candidate) {
++      auto cand = Candidate::GetGenuineCandidate(candidate);
++      auto* phrase = dynamic_cast<Phrase*>(cand.get());
++      if (!phrase || phrase->start() != seg.start || phrase->end() > seg.end)
++        return false;
++      auto vertices = phrase->spans().vertices();
++      if (vertices.size() < 2 || vertices.front() != seg.start ||
++          vertices.back() > prev_compose_input_.length())
++        return false;
++      for (size_t i = 1; i < vertices.size(); ++i)
++        if (vertices[i] <= vertices[i - 1]) return false;
++      hint.vertices = std::move(vertices);
++      hint.valid = true;
++      hint.origin = seg.start;
++      hint.old_length = prev_compose_input_.length();
++      return true;
++    };
++    if (!try_hint(seg.GetSelectedCandidate())) {
++      for (size_t i = 0;; ++i) {
++        auto candidate = seg.GetCandidateAt(i);
++        if (!candidate || try_hint(candidate)) break;
++      }
++    }
++  }
++  set_segmentation_hint(hint);
++  prev_compose_input_ = full_input;
++  prev_caret_pos_ = ctx->caret_pos();
+   comp.Reset(active_input);
+   if (ctx->caret_pos() < ctx->input().length() &&
+       ctx->caret_pos() == comp.GetConfirmedPosition()) {
+@@ -332,6 +395,14 @@ void ConcreteEngine::InitializeComponents() {
+   filters_.clear();
+   formatters_.clear();
+   post_processors_.clear();
++  // feelime #72 round-3: schema components are being rebuilt -- reset the
++  // stable-hint state so a switch to a schema with the feature OFF stops
++  // reading the previous schema's menu (lazy evaluation side effects) and
++  // never sees stale spans. A newly created enabling translator re-arms it.
++  stable_hint_enabled_ = false;
++  segmentation_hint_ = SegmentationHint{};
++  prev_compose_input_.clear();
++  prev_caret_pos_ = 0;
+ 
+   if (switcher_) {
+     processors_.push_back(switcher_);
+diff --git a/src/rime/engine.h b/src/rime/engine.h
+index 6b51a68..c0261e6 100644
+--- a/src/rime/engine.h
++++ b/src/rime/engine.h
+@@ -21,6 +21,19 @@ class Engine : public Messenger {
+  public:
+   using CommitSink = signal<void(const string& commit_text)>;
+ 
++  // feelime #72: syllable-boundary stability hint, computed at the top of
++  // each Compose() from the previous composition and consumed by translators
++  // (script_translator) within that same Compose() pass only. vertices are
++  // absolute positions in the previous full input; origin is the start of
++  // the segment they describe.
++  struct SegmentationHint {
++    bool valid = false;
++    vector<size_t> vertices;  // syllable boundaries of the highlighted
++                              // candidate, ascending
++    size_t origin = 0;        // previous segment start (vertices.front())
++    size_t old_length = 0;    // previous full input length
++  };
++
+   virtual ~Engine();
+   virtual bool ProcessKey(const KeyEvent& key_event) { return false; }
+   virtual void ApplySchema(Schema* schema) {}
+@@ -31,6 +44,18 @@ class Engine : public Messenger {
+   Context* context() const { return context_.get(); }
+   CommitSink& sink() { return sink_; }
+ 
++  const SegmentationHint& segmentation_hint() const {
++    return segmentation_hint_;
++  }
++  void set_segmentation_hint(const SegmentationHint& hint) {
++    segmentation_hint_ = hint;
++  }
++  // Set by translators whose schema enables stable segmentation; when no
++  // translator consumes hints, Compose() skips the snapshot entirely.
++  void set_stable_hint_enabled(bool enabled) {
++    stable_hint_enabled_ = enabled;
++  }
++
+   Engine* active_engine() { return active_engine_ ? active_engine_ : this; }
+   void set_active_engine(Engine* engine = nullptr) { active_engine_ = engine; }
+ 
+@@ -43,6 +68,11 @@ class Engine : public Messenger {
+   the<Context> context_;
+   CommitSink sink_;
+   Engine* active_engine_ = nullptr;
++  SegmentationHint segmentation_hint_;
++  // Previous frame's full input and caret, for the tail-append test.
++  string prev_compose_input_;
++  size_t prev_caret_pos_ = 0;
++  bool stable_hint_enabled_ = false;
+ };
+ 
+ }  // namespace rime
+diff --git a/src/rime/gear/script_translator.cc b/src/rime/gear/script_translator.cc
+index aef6217..40fc89b 100644
+--- a/src/rime/gear/script_translator.cc
++++ b/src/rime/gear/script_translator.cc
+@@ -21,8 +21,10 @@
+ #include <rime/schema.h>
+ #include <rime/translation.h>
+ #include <rime/algo/syllabifier.h>
++#include <rime/algo/spelling.h>
+ #include <rime/dict/corrector.h>
+ #include <rime/dict/dictionary.h>
++#include <rime/dict/prism.h>
+ #include <rime/dict/user_dictionary.h>
+ #include <rime/gear/poet.h>
+ #include <rime/gear/script_translator.h>
+@@ -73,20 +75,83 @@ static bool syllabify_dfs(SyllabifyTask* task,
+   return false;
+ }
+ 
++// feelime #72 follow-up: a previous span may anchor the next frame only if
++// the keys that follow it in the current input cannot extend the same raw
++// code into a longer spelling. Shuangpin "b" (= ou) is also the prefix of
++// "bu"; freezing that boundary after a delete kept b|ug and turned a repeated
++// j into b|ug|j instead of bu|gj. Such spans are still being typed, so leave
++// their boundary free.
++static bool HasSpellingContinuation(Prism& prism,
++                                    const string& input,
++                                    size_t e,
++                                    const string& raw,
++                                    const string& delimiters) {
++  if (e >= input.length() || delimiters.find(input[e]) != string::npos)
++    return false;
++  const string extended = raw + input[e];
++  size_t node_pos = 0;
++  for (char c : extended) {
++    size_t key_pos = 0;
++    if (prism.trie().traverse(&c, node_pos, key_pos, 1) == -2)
++      return false;
++  }
++  return true;
++}
++
++// feelime #72 round-3: an old hint vertex pair [s, e) may anchor the next
++// frame's graph only if the raw keys of that span form an EXACT normal
++// spelling in the current schema's prism. Abbreviation (single-key shuangpin
++// initials) and completion spans must stay re-shapeable: locking them froze
++// parses like ni|h|l|kj against the intended ni|hl|kj.
++static bool HasExactNormalSpelling(Prism& prism,
++                                   const string& input,
++                                   size_t s,
++                                   size_t e,
++                                   const string& delimiters) {
++  while (s < e && delimiters.find(input[s]) != string::npos) ++s;
++  while (s < e && delimiters.find(input[e - 1]) != string::npos) --e;
++  if (s == e)
++    return false;
++  const string raw = input.substr(s, e - s);
++  // inner delimiters mean the span cannot be one syllable
++  if (raw.find_first_of(delimiters) != string::npos)
++    return false;
++  int spelling_id = 0;
++  if (!prism.GetValue(raw, &spelling_id))
++    return false;
++  for (auto a = prism.QuerySpelling(spelling_id); !a.exhausted(); a.Next()) {
++    const auto& p = a.properties();
++    if (p.type == kNormalSpelling && !p.is_correction)
++      return !HasSpellingContinuation(prism, input, e, raw, delimiters);
++  }
++  return false;
++}
++
+ }  // anonymous namespace
+ 
+ class ScriptSyllabifier : public PhraseSyllabifier {
+  public:
++  // feelime #72: stable_vertices (segment-local, ascending, front == 0) are
++  // the previous frame's syllable boundaries; old_length is the previous
++  // input length in segment-local coordinates. While both are set, edges in
++  // the syllable graph are constrained to preserve those boundaries
++  // (allowing the trailing syllable to keep growing), so that appending a
++  // key does not flip the segmentation the user is already seeing.
+   ScriptSyllabifier(ScriptTranslator* translator,
+                     Corrector* corrector,
+                     const string& input,
+-                    size_t start)
++                    size_t start,
++                    const vector<size_t>* stable_vertices = nullptr,
++                    size_t stable_old_length = 0)
+       : translator_(translator),
+         input_(input),
+         start_(start),
+         syllabifier_(translator->delimiters(),
+                      translator->enable_completion(),
+-                     translator->strict_spelling()) {
++                     translator->strict_spelling()),
++        stable_vertices_(stable_vertices ? *stable_vertices
++                                         : vector<size_t>()),
++        stable_old_length_(stable_old_length) {
+     if (corrector) {
+       syllabifier_.EnableCorrection(corrector);
+     }
+@@ -106,6 +171,8 @@ class ScriptSyllabifier : public PhraseSyllabifier {
+   size_t start_;
+   Syllabifier syllabifier_;
+   SyllableGraph syllable_graph_;
++  vector<size_t> stable_vertices_;  // feelime #72 (owned copy)
++  size_t stable_old_length_ = 0;    // feelime #72
+ };
+ 
+ class ScriptTranslation : public Translation {
+@@ -117,13 +184,16 @@ class ScriptTranslation : public Translation {
+                     size_t start,
+                     size_t end_of_input,
+                     int max_sentences,
+-                    double sentence_cutoff_threshold)
++                    double sentence_cutoff_threshold,
++                    const vector<size_t>* stable_vertices = nullptr,
++                    size_t stable_old_length = 0)
+       : translator_(translator),
+         poet_(poet),
+         start_(start),
+         end_of_input_(end_of_input),
+-        syllabifier_(
+-            New<ScriptSyllabifier>(translator, corrector, input, start)),
++        syllabifier_(New<ScriptSyllabifier>(translator, corrector, input, start,
++                                            stable_vertices,
++                                            stable_old_length)),
+         enable_correction_(corrector),
+         max_sentences_(max_sentences),
+         sentence_cutoff_threshold_(sentence_cutoff_threshold) {
+@@ -190,6 +260,10 @@ ScriptTranslator::ScriptTranslator(const Ticket& ticket)
+     config->GetBool(name_space_ + "/always_show_comments",
+                     &always_show_comments_);
+     config->GetBool(name_space_ + "/enable_correction", &enable_correction_);
++    config->GetBool(name_space_ + "/stable_segmentation",
++                    &stable_segmentation_);
++    if (stable_segmentation_ && engine_)
++      engine_->set_stable_hint_enabled(true);
+     if (!config->GetBool(name_space_ + "/enable_word_completion",
+                          &enable_word_completion_)) {
+       enable_word_completion_ = enable_completion_;
+@@ -219,10 +293,64 @@ an<Translation> ScriptTranslator::Query(const string& input,
+       user_dict_ && user_dict_->loaded() && !IsUserDictDisabledFor(input);
+ 
+   size_t end_of_input = engine_->context()->input().length();
++  // feelime #72 round-3: on a pure tail append, anchor only the CONTIGUOUS
++  // prefix of the previous frame's boundaries whose spans are exact normal
++  // spellings. The first span that is an abbreviation / completion / not in
++  // the prism stops the anchoring -- the rest of the graph stays free so a
++  // pending initial can still grow into a full syllable (h + l -> hl).
++  vector<size_t> stable_vertices;
++  size_t stable_old_length = 0;
++  if (stable_segmentation_) {
++    const auto& hint = engine_->segmentation_hint();
++    // A one-key tail deletion leaves hint.old_length one past the current
++    // length; vertices beyond the edit are dropped by the anchoring loop.
++    bool geometry_ok = hint.valid && !hint.vertices.empty() &&
++                       hint.origin == segment.start &&
++                       hint.vertices.front() == hint.origin &&
++                       hint.old_length >= hint.origin &&
++                       hint.old_length - hint.origin <= input.length() + 1;
++    if (geometry_ok) {
++      // vertices.front() == origin is already checked above; strict
++      // increase applies to the pairs AFTER it (the leading vertex IS the
++      // origin -- counting it into v <= prev rejected every hint, trace
++      // logcat feelime72 geo=0 on every frame).
++      size_t prev = hint.origin;
++      for (size_t i = 1; i < hint.vertices.size(); ++i) {
++        const size_t v = hint.vertices[i];
++        if (v <= prev || v > hint.old_length) {
++          geometry_ok = false;
++          break;
++        }
++        prev = v;
++      }
++    }
++    if (geometry_ok) {
++      stable_vertices.push_back(0);
++      for (size_t i = 0; geometry_ok && i + 1 < hint.vertices.size(); ++i) {
++        const size_t s = hint.vertices[i] - segment.start;
++        const size_t e = hint.vertices[i + 1] - segment.start;
++        if (e > input.length())
++          break;  // tail-deleted span: the rest of the hint no longer exists
++        if (!HasExactNormalSpelling(*dict_->prism(), input, s, e,
++                                    delimiters())) {
++          break;  // first incomplete span: drop it and the whole suffix
++        }
++        stable_vertices.push_back(e);
++      }
++      if (stable_vertices.size() < 2) {
++        stable_vertices.clear();
++      } else {
++        stable_old_length = std::min(hint.old_length - segment.start,
++                                     input.length());
++      }
++    }
++  }
+   // the translator should survive translations it creates
+   auto result = New<ScriptTranslation>(
+       this, corrector_.get(), poet_.get(), input, segment.start, end_of_input,
+-      max_sentences_, sentence_cutoff_threshold_);
++      max_sentences_, sentence_cutoff_threshold_,
++      stable_vertices.empty() ? nullptr : &stable_vertices,
++      stable_old_length);
+   if (!result || !result->Evaluate(
+                      dict_.get(), enable_user_dict ? user_dict_.get() : NULL)) {
+     return nullptr;
+@@ -354,7 +482,7 @@ Spans ScriptSyllabifier::Syllabify(const Phrase* phrase) {
+   vector<size_t> vertices;
+   vertices.push_back(start_);
+   SyllabifyTask task{
+-      phrase->code(), syllable_graph_, phrase->end() - start_,
++      phrase->matching_code(), syllable_graph_, phrase->end() - start_,
+       [&](SyllabifyTask* task, size_t depth, size_t current_pos,
+           size_t next_pos) { vertices.push_back(start_ + next_pos); },
+       [&](SyllabifyTask* task, size_t depth) { vertices.pop_back(); }};
+@@ -365,8 +493,10 @@ Spans ScriptSyllabifier::Syllabify(const Phrase* phrase) {
+ }
+ 
+ size_t ScriptSyllabifier::BuildSyllableGraph(Prism& prism) {
+-  return (size_t)syllabifier_.BuildSyllableGraph(input_, prism,
+-                                                 &syllable_graph_);
++  return (size_t)syllabifier_.BuildSyllableGraph(
++      input_, prism, &syllable_graph_,
++      stable_vertices_.empty() ? nullptr : &stable_vertices_,
++      stable_old_length_);
+ }
+ 
+ bool ScriptSyllabifier::IsCorrection(const Code& code,
+diff --git a/src/rime/gear/script_translator.h b/src/rime/gear/script_translator.h
+index e5b60a7..c25c7f4 100644
+--- a/src/rime/gear/script_translator.h
++++ b/src/rime/gear/script_translator.h
+@@ -50,6 +50,7 @@ class ScriptTranslator : public Translator,
+   int spelling_hints() const { return spelling_hints_; }
+   bool always_show_comments() const { return always_show_comments_; }
+   bool enable_word_completion() const { return enable_word_completion_; }
++  bool stable_segmentation() const { return stable_segmentation_; }
+   int max_word_length() const { return max_word_length_; }
+   int core_word_length() const;
+ 
+@@ -61,6 +62,7 @@ class ScriptTranslator : public Translator,
+   bool always_show_comments_ = false;
+   bool enable_correction_ = false;
+   bool enable_word_completion_ = false;
++  bool stable_segmentation_ = false;  // feelime #72
+   the<Corrector> corrector_;
+   the<Poet> poet_;
+   vector<an<Phrase>> queue_;
+diff --git a/src/rime/gear/translator_commons.h b/src/rime/gear/translator_commons.h
+index 6217e5a..572ff7e 100644
+--- a/src/rime/gear/translator_commons.h
++++ b/src/rime/gear/translator_commons.h
+@@ -42,6 +42,7 @@ class Spans {
+   size_t end() const { return vertices_.empty() ? 0 : vertices_.back(); }
+   bool HasVertex(size_t vertex) const;
+   void set_vertices(vector<size_t>&& vertices) { vertices_ = vertices; }
++  const vector<size_t>& vertices() const { return vertices_; }  // feelime #72
+ 
+  private:
+   vector<size_t> vertices_;

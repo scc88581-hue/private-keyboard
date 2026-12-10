@@ -1,0 +1,523 @@
+{
+  "formatVersion": 2,
+  "rows": [
+    {
+      "id": "r1",
+      "keys": [
+        {
+          "id": "k_a",
+          "label": "a",
+          "altText": "1",
+          "tap": {
+            "type": "text",
+            "text": "a"
+          },
+          "up": {
+            "type": "text",
+            "text": "1"
+          },
+          "down": {
+            "type": "text",
+            "text": "A"
+          }
+        },
+        {
+          "id": "k_b",
+          "label": "b",
+          "altText": "2",
+          "tap": {
+            "type": "text",
+            "text": "b"
+          },
+          "up": {
+            "type": "text",
+            "text": "2"
+          },
+          "down": {
+            "type": "text",
+            "text": "B"
+          }
+        },
+        {
+          "id": "k_c",
+          "label": "c",
+          "altText": "3",
+          "tap": {
+            "type": "text",
+            "text": "c"
+          },
+          "up": {
+            "type": "text",
+            "text": "3"
+          },
+          "down": {
+            "type": "text",
+            "text": "C"
+          }
+        },
+        {
+          "id": "k_d",
+          "label": "d",
+          "altText": "4",
+          "tap": {
+            "type": "text",
+            "text": "d"
+          },
+          "up": {
+            "type": "text",
+            "text": "4"
+          },
+          "down": {
+            "type": "text",
+            "text": "D"
+          }
+        },
+        {
+          "id": "k_e",
+          "label": "e",
+          "altText": "5",
+          "tap": {
+            "type": "text",
+            "text": "e"
+          },
+          "up": {
+            "type": "text",
+            "text": "5"
+          },
+          "down": {
+            "type": "text",
+            "text": "E"
+          }
+        },
+        {
+          "id": "k_f",
+          "label": "f",
+          "altText": "6",
+          "tap": {
+            "type": "text",
+            "text": "f"
+          },
+          "up": {
+            "type": "text",
+            "text": "6"
+          },
+          "down": {
+            "type": "text",
+            "text": "F"
+          }
+        },
+        {
+          "id": "k_g",
+          "label": "g",
+          "altText": "7",
+          "tap": {
+            "type": "text",
+            "text": "g"
+          },
+          "up": {
+            "type": "text",
+            "text": "7"
+          },
+          "down": {
+            "type": "text",
+            "text": "G"
+          }
+        },
+        {
+          "id": "k_h",
+          "label": "h",
+          "altText": "8",
+          "tap": {
+            "type": "text",
+            "text": "h"
+          },
+          "up": {
+            "type": "text",
+            "text": "8"
+          },
+          "down": {
+            "type": "text",
+            "text": "H"
+          }
+        },
+        {
+          "id": "k_i",
+          "label": "i",
+          "altText": "9",
+          "tap": {
+            "type": "text",
+            "text": "i"
+          },
+          "up": {
+            "type": "text",
+            "text": "9"
+          },
+          "down": {
+            "type": "text",
+            "text": "I"
+          }
+        },
+        {
+          "id": "k_j",
+          "label": "j",
+          "altText": "0",
+          "tap": {
+            "type": "text",
+            "text": "j"
+          },
+          "up": {
+            "type": "text",
+            "text": "0"
+          },
+          "down": {
+            "type": "text",
+            "text": "J"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "keys": [
+        {
+          "id": "k_k",
+          "label": "k",
+          "altText": "-",
+          "tap": {
+            "type": "text",
+            "text": "k"
+          },
+          "up": {
+            "type": "text",
+            "text": "-"
+          },
+          "down": {
+            "type": "text",
+            "text": "K"
+          }
+        },
+        {
+          "id": "k_l",
+          "label": "l",
+          "altText": "/",
+          "tap": {
+            "type": "text",
+            "text": "l"
+          },
+          "up": {
+            "type": "text",
+            "text": "/"
+          },
+          "down": {
+            "type": "text",
+            "text": "L"
+          }
+        },
+        {
+          "id": "k_m",
+          "label": "m",
+          "altText": ":",
+          "tap": {
+            "type": "text",
+            "text": "m"
+          },
+          "up": {
+            "type": "text",
+            "text": ":"
+          },
+          "down": {
+            "type": "text",
+            "text": "M"
+          }
+        },
+        {
+          "id": "k_n",
+          "label": "n",
+          "altText": ";",
+          "tap": {
+            "type": "text",
+            "text": "n"
+          },
+          "up": {
+            "type": "text",
+            "text": ";"
+          },
+          "down": {
+            "type": "text",
+            "text": "N"
+          }
+        },
+        {
+          "id": "k_o",
+          "label": "o",
+          "altText": "(",
+          "tap": {
+            "type": "text",
+            "text": "o"
+          },
+          "up": {
+            "type": "text",
+            "text": "("
+          },
+          "down": {
+            "type": "text",
+            "text": "O"
+          }
+        },
+        {
+          "id": "k_p",
+          "label": "p",
+          "altText": ")",
+          "tap": {
+            "type": "text",
+            "text": "p"
+          },
+          "up": {
+            "type": "text",
+            "text": ")"
+          },
+          "down": {
+            "type": "text",
+            "text": "P"
+          }
+        },
+        {
+          "id": "k_q",
+          "label": "q",
+          "altText": "~",
+          "tap": {
+            "type": "text",
+            "text": "q"
+          },
+          "up": {
+            "type": "text",
+            "text": "~"
+          },
+          "down": {
+            "type": "text",
+            "text": "Q"
+          }
+        },
+        {
+          "id": "k_r",
+          "label": "r",
+          "altText": "\"",
+          "tap": {
+            "type": "text",
+            "text": "r"
+          },
+          "up": {
+            "type": "text",
+            "text": "\""
+          },
+          "down": {
+            "type": "text",
+            "text": "R"
+          }
+        },
+        {
+          "id": "k_s",
+          "label": "s",
+          "altText": "'",
+          "tap": {
+            "type": "text",
+            "text": "s"
+          },
+          "up": {
+            "type": "text",
+            "text": "'"
+          },
+          "down": {
+            "type": "text",
+            "text": "S"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "keys": [
+        {
+          "id": "k_t",
+          "label": "t",
+          "altText": "@",
+          "tap": {
+            "type": "text",
+            "text": "t"
+          },
+          "up": {
+            "type": "text",
+            "text": "@"
+          },
+          "down": {
+            "type": "text",
+            "text": "T"
+          }
+        },
+        {
+          "id": "k_u",
+          "label": "u",
+          "altText": "_",
+          "tap": {
+            "type": "text",
+            "text": "u"
+          },
+          "up": {
+            "type": "text",
+            "text": "_"
+          },
+          "down": {
+            "type": "text",
+            "text": "U"
+          }
+        },
+        {
+          "id": "k_v",
+          "label": "v",
+          "altText": "#",
+          "tap": {
+            "type": "text",
+            "text": "v"
+          },
+          "up": {
+            "type": "text",
+            "text": "#"
+          },
+          "down": {
+            "type": "text",
+            "text": "V"
+          }
+        },
+        {
+          "id": "k_w",
+          "label": "w",
+          "altText": "&",
+          "tap": {
+            "type": "text",
+            "text": "w"
+          },
+          "up": {
+            "type": "text",
+            "text": "&"
+          },
+          "down": {
+            "type": "text",
+            "text": "W"
+          }
+        },
+        {
+          "id": "k_x",
+          "label": "x",
+          "altText": "?",
+          "tap": {
+            "type": "text",
+            "text": "x"
+          },
+          "up": {
+            "type": "text",
+            "text": "?"
+          },
+          "down": {
+            "type": "text",
+            "text": "X"
+          }
+        },
+        {
+          "id": "k_y",
+          "label": "y",
+          "altText": "!",
+          "tap": {
+            "type": "text",
+            "text": "y"
+          },
+          "up": {
+            "type": "text",
+            "text": "!"
+          },
+          "down": {
+            "type": "text",
+            "text": "Y"
+          }
+        },
+        {
+          "id": "k_z",
+          "label": "z",
+          "altText": "…",
+          "tap": {
+            "type": "text",
+            "text": "z"
+          },
+          "up": {
+            "type": "text",
+            "text": "…"
+          },
+          "down": {
+            "type": "text",
+            "text": "Z"
+          }
+        },
+        {
+          "id": "k_backspace",
+          "label": "退格",
+          "icon": "backspace",
+          "inheritGestures": true,
+          "tap": {
+            "type": "edit",
+            "name": "backspace"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "keys": [
+        {
+          "id": "b_sym",
+          "label": "123",
+          "tap": {
+            "type": "system",
+            "name": "symbols"
+          },
+          "hold": {
+            "type": "system",
+            "name": "numpad"
+          }
+        },
+        {
+          "id": "b_dot",
+          "label": ".",
+          "tap": {
+            "type": "text",
+            "text": "."
+          }
+        },
+        {
+          "id": "k_space",
+          "label": "空格",
+          "width": 3,
+          "tap": {
+            "type": "text",
+            "text": " "
+          }
+        },
+        {
+          "id": "b_ime",
+          "label": "中/英",
+          "tap": {
+            "type": "system",
+            "name": "imeSwitch"
+          }
+        },
+        {
+          "id": "b_enter",
+          "label": "回车",
+          "icon": "enter",
+          "tap": {
+            "type": "edit",
+            "name": "enter"
+          }
+        }
+      ]
+    }
+  ]
+}

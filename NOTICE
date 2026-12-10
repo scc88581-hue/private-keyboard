@@ -1,0 +1,11 @@
+Feelime
+
+Feelime uses sherpa-onnx and pretrained models published by the k2-fsa
+project. Their source repositories and model documentation contain the
+applicable notices and licenses.
+
+Private Keyboard offline distribution, modified 2026-12-10.
+Based on Feelime 1.5.3 (GPL-3.0), with original notices retained.
+Source: https://github.com/scc88581-hue/private-keyboard
+Complete third-party notices and exact dependency records: third_party/.
+The ochwpro model weights and vocabulary are not distributed in this fork.

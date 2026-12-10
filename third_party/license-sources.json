@@ -1,0 +1,30 @@
+{
+  "checked": "2026-12-10",
+  "files": [
+    {
+      "file": "third_party/licenses/ochwpro-MIT.txt",
+      "source": "https://raw.githubusercontent.com/ximeiorg/ochwpro/54c326d33d86cc0754dbea5a36c1448682c8202c/LICENSE",
+      "sha256": "975522123c2c1505474ba5febcfde5fa0a57876b2b8a584ba152e23f3b51a0bc"
+    },
+    {
+      "file": "third_party/licenses/onnxruntime-1.27.0-MIT.txt",
+      "source": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.27.0/LICENSE",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+      "file": "third_party/licenses/onnxruntime-1.27.0-ThirdPartyNotices.txt",
+      "source": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.27.0/ThirdPartyNotices.txt",
+      "sha256": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2"
+    },
+    {
+      "file": "third_party/licenses/hunspell/GPL-2.0.txt",
+      "source": "https://raw.githubusercontent.com/hunspell/hunspell/f143a42a0b95578c39f8657101624ed44dea6514/COPYING",
+      "sha256": "640d90f6ee401241ff62834d0d1b33f83049e99b8bfdfa04ed1b0a1635dde3e7"
+    },
+    {
+      "file": "third_party/licenses/sherpa-onnx-Apache-2.0.txt",
+      "source": "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/1cb484af5e69d3c7803c1eb0b3b5ab8041e0e911/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "streaming-zipformer-bilingual-zh-en",
+      "role": "asr-streaming",
+      "version": "2023-02-20",
+      "files": [
+        {
+          "path": "asr-model/encoder.int8.onnx",
+          "downloadPath": "encoder-epoch-99-avg-1.int8.onnx.gz",
+          "gunzip": true,
+          "downloadSha256": "7f5acf8cc2f8073d1887f8bf6cceaa3b41effe3e180ad3d7bf8fae832af441be",
+          "downloadBytes": 91524142,
+          "sha256": "f559f422d970323e0c266aaa3c56cf6d1a3a4bc0c0822124727686c1e43e9447",
+          "bytes": 105276499
+        },
+        {
+          "path": "asr-model/decoder.onnx",
+          "downloadPath": "decoder-epoch-99-avg-1.onnx",
+          "sha256": "2e3b5ec371f8899ee6acd829fd753ba45772df57a91bdf37cde3136354e7db7d",
+          "bytes": 13876452
+        },
+        {
+          "path": "asr-model/joiner.int8.onnx",
+          "downloadPath": "joiner-epoch-99-avg-1.int8.onnx",
+          "sha256": "1ed689c5ed19dbaa725d9d191bb4822b5f4855a39e1ffd28cbc1f340d25b2ee0",
+          "bytes": 3228404
+        },
+        {
+          "path": "asr-model/tokens.txt",
+          "downloadPath": "tokens.txt",
+          "sha256": "a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3",
+          "bytes": 56317
+        }
+      ],
+      "sources": {
+        "gitee": "https://gitee.com/feelime/distribution/releases/download/asr-streaming-zh-en/",
+        "github": "https://github.com/feelime/distribution/releases/download/asr-streaming-zh-en/",
+        "ghproxy": "https://gh-proxy.com/https://github.com/feelime/distribution/releases/download/asr-streaming-zh-en/"
+      },
+      "title": "流式语音识别（中英）"
+    },
+    {
+      "id": "paraformer-zh-small",
+      "role": "asr-final",
+      "version": "2024-03-09",
+      "files": [
+        {
+          "path": "final-model/model.int8.onnx",
+          "downloadPath": "model.int8.onnx",
+          "sha256": "3ef6c19369b912f7caf3cef8e545c5ccd1a33d9d7ec792a46668dc41c4b229ec",
+          "bytes": 81828675
+        },
+        {
+          "path": "final-model/tokens.txt",
+          "downloadPath": "tokens.txt",
+          "sha256": "4b2d964e18b9cf139b473003b6698fb2ed9a2a5ec55b93daa677b28f578897aa",
+          "bytes": 75352
+        }
+      ],
+      "sources": {
+        "gitee": "https://gitee.com/feelime/distribution/releases/download/asr-final-zh/",
+        "github": "https://github.com/feelime/distribution/releases/download/asr-final-zh/",
+        "ghproxy": "https://gh-proxy.com/https://github.com/feelime/distribution/releases/download/asr-final-zh/"
+      },
+      "title": "整句纠错识别"
+    },
+    {
+      "id": "offline-punct-zh-en",
+      "role": "punctuation",
+      "version": "2024-04-12-int8",
+      "files": [
+        {
+          "path": "punctuation/model.int8.onnx",
+          "downloadPath": "model.int8.onnx",
+          "sha256": "65a3fb9f5ad7bfb96bf69e0dc4481df97f6ee60513c1d94ce981ba6effd524b1",
+          "bytes": 75519198
+        }
+      ],
+      "sources": {
+        "gitee": "https://gitee.com/feelime/distribution/releases/download/asr-punct-zh-en/",
+        "github": "https://github.com/feelime/distribution/releases/download/asr-punct-zh-en/",
+        "ghproxy": "https://gh-proxy.com/https://github.com/feelime/distribution/releases/download/asr-punct-zh-en/"
+      },
+      "title": "中英标点恢复"
+    },
+    {
+      "id": "x-asr-punct-streaming-zh-en",
+      "role": "asr-xasr-streaming",
+      "version": "2026-06-05-punct",
+      "bundled": false,
+      "files": [
+        {
+          "path": "xasr-punct-streaming/encoder.int8.onnx",
+          "downloadPath": "encoder.int8.onnx.gz",
+          "sha256": "017e3cf23097302dbc57ebd72cf4a209cf55c367920669e2d9ce9c0381a96ddd",
+          "bytes": 155276576,
+          "gunzip": true,
+          "downloadSha256": "9d2eca200f7ede330b81b31d48ccdc427c35d0cfaf3b57641ac5a43381f337a9",
+          "downloadBytes": 116523947,
+          "downloadParts": 2
+        },
+        {
+          "path": "xasr-punct-streaming/decoder.onnx",
+          "downloadPath": "decoder.onnx",
+          "sha256": "a1cbc9eac2d5e3fb6617a218c67ad6daaa7f4e0fd225f08b2c22ab0413c8c257",
+          "bytes": 11309084
+        },
+        {
+          "path": "xasr-punct-streaming/joiner.int8.onnx",
+          "downloadPath": "joiner.int8.onnx",
+          "sha256": "aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3",
+          "bytes": 2581422
+        },
+        {
+          "path": "xasr-punct-streaming/tokens.txt",
+          "downloadPath": "tokens.txt",
+          "sha256": "b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c",
+          "bytes": 58806
+        },
+        {
+          "path": "xasr-punct-streaming/bpe.model",
+          "downloadPath": "bpe.model",
+          "sha256": "f87a38025a5fdd1e4e9591f6a44bb81295097ce0b80df6f4ab9f44e52c64ca5f",
+          "bytes": 119265
+        }
+      ],
+      "sources": {
+        "gitee": "https://gitee.com/feelime/distribution/releases/download/asr-xasr-punct-streaming/",
+        "github": "https://github.com/feelime/distribution/releases/download/asr-xasr-punct-streaming/",
+        "ghproxy": "https://gh-proxy.com/https://github.com/feelime/distribution/releases/download/asr-xasr-punct-streaming/"
+      },
+      "title": "X-ASR 流式识别（中英，自带标点）"
+    },
+    {
+      "id": "x-asr-punct-offline-zh-en",
+      "role": "asr-xasr-final",
+      "version": "2026-06-03-punct",
+      "bundled": false,
+      "files": [
+        {
+          "path": "xasr-punct-final/encoder-epoch-99-avg-1.int8.onnx",
+          "downloadPath": "encoder-epoch-99-avg-1.int8.onnx.gz",
+          "sha256": "7f6aa62056efd8af9da13e0faa81cd3f284d2fb2e3b63de56fd2dfd3450910dc",
+          "bytes": 161015713,
+          "gunzip": true,
+          "downloadSha256": "916c56d308b94a263b95bde99fdb0cdcddb7ec3cef12a87ffa5d4c2a84c41693",
+          "downloadBytes": 119948744,
+          "downloadParts": 2
+        },
+        {
+          "path": "xasr-punct-final/decoder-epoch-99-avg-1.onnx",
+          "downloadPath": "decoder-epoch-99-avg-1.onnx",
+          "sha256": "72f47405d3c1033bebccbef82f90071e7b4ba3e71b9c986f2b74244b25723aed",
+          "bytes": 11309084
+        },
+        {
+          "path": "xasr-punct-final/joiner-epoch-99-avg-1.int8.onnx",
+          "downloadPath": "joiner-epoch-99-avg-1.int8.onnx",
+          "sha256": "aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3",
+          "bytes": 2581422
+        },
+        {
+          "path": "xasr-punct-final/tokens.txt",
+          "downloadPath": "tokens.txt",
+          "sha256": "b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c",
+          "bytes": 58806
+        },
+        {
+          "path": "xasr-punct-final/bpe.model",
+          "downloadPath": "bpe.model",
+          "sha256": "f87a38025a5fdd1e4e9591f6a44bb81295097ce0b80df6f4ab9f44e52c64ca5f",
+          "bytes": 119265
+        }
+      ],
+      "sources": {
+        "gitee": "https://gitee.com/feelime/distribution/releases/download/asr-xasr-punct-final/",
+        "github": "https://github.com/feelime/distribution/releases/download/asr-xasr-punct-final/",
+        "ghproxy": "https://gh-proxy.com/https://github.com/feelime/distribution/releases/download/asr-xasr-punct-final/"
+      },
+      "title": "X-ASR 整句识别（中英，自带标点）"
+    }
+  ]
+}
